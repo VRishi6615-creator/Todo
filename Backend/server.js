@@ -6,8 +6,8 @@ const { v4: uuidv4 } = require("uuid");
 const port = 1111;
 
 let todos = [
-    {id : uuidv4(), task : "Learn express"},
-    {id : uuidv4(), task : "Create REST APIs"},
+    {id : uuidv4(), task : "Learn express", done : false},
+    {id : uuidv4(), task : "Create REST APIs", done : false},
 ];
 
 app.get("/",(req,res) => {
@@ -32,7 +32,7 @@ app.get("/todos/tasks/:task",(req,res) => {
 });
 
 app.get("/todos/:id",(req,res) => {
-    const id = Number(req.params.id);
+    const id = req.params.id;
     const todo = todos.find((t) => t.id === id);
     if(!todo){
         return res.status(404).json("Todo not found");
@@ -47,13 +47,14 @@ app.post("/todos",(req,res) => {
     const newTodo = {
         id : uuidv4(),
         task : req.body.task,
+        done : false,
     };
     todos.push(newTodo);
     res.status(201).json(newTodo);
 });
 
 app.delete("/todos/:id",(req,res) => {
-    const id = Number(req.params.id);
+    const id = req.params.id;
     const index = todos.findIndex((t) => t.id === id);
     if(index == -1){
         return res.status(404).json("Todo not found");
@@ -64,12 +65,27 @@ app.delete("/todos/:id",(req,res) => {
 
 app.put("/todos/:id",(req,res) => {
     const id = req.params.id;
+    if (!req.body || !req.body.task) {
+        return res.status(400).json("Task is required");
+    }
     const todo = todos.find((t) => t.id === id);
     if(!todo){
         return res.status(404).json("Todo not found");
     }
     todo.task = req.body.task;
     res.json(todo);
+});
+
+app.patch("/todos/:id/done",(req,res) => {
+    const todo = todos.find((t) => t.id === req.params.id);
+    if(!todo){
+        return res.status(404).json("Todo not found");
+    }
+    if(todo.done == true){
+        return res.json("Todo work already completed");
+    }
+    todo.done = true;
+    res.json("Todo completed");
 });
 
 app.listen(port, () => {
