@@ -65,6 +65,9 @@ app.delete("/todos/:id",(req,res) => {
 
 app.put("/todos/:id",(req,res) => {
     const id = req.params.id;
+    if (!req.body || !req.body.task) {
+        return res.status(400).json("Task is required");
+    }
     const todo = todos.find((t) => t.id === id);
     if(!todo){
         return res.status(404).json("Todo not found");
