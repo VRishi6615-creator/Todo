@@ -1,14 +1,18 @@
-const list = document.getElementById("list");
+todos.forEach((todo) => {
+    const li = document.createElement("li");
+    li.textContent = todo.task + " ";
 
-async function loadTodos() {
-    const response = await fetch("/todos");
-    const todos = await response.json();
+    if (todo.done) {
+        li.style.textDecoration = "line-through";
+    } else {
+        const doneBtn = document.createElement("button");
+        doneBtn.textContent = "Done";
+        doneBtn.addEventListener("click", async () => {
+            await fetch(`/todos/${todo.id}/done`, { method: "PATCH" });
+            loadTodos();
+        });
+        li.appendChild(doneBtn);
+    }
 
-    list.innerHTML = "";
-    todos.forEach((todo) => {
-        const li = document.createElement("li");
-        li.textContent = todo.task;
-        list.appendChild(li);
-    });
-}
-loadTodos(); 
+    list.appendChild(li);
+});
